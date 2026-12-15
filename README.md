@@ -1,46 +1,50 @@
-# Getting Started with Create React App
+# Minesweeper
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React Native (Expo) Minesweeper with a soft, neumorphic look in light and dark themes.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- Raised orange tiles, embossed revealed tiles, and light, dark or system theme
+- Easy, Medium and Hard presets, plus a custom board (columns, rows, mines)
+- The first tap is always safe and opens an area
+- Tap to reveal, long-press or Flag mode to flag, tap a satisfied number to open its neighbours
+- Game over and success screens with time, best time, streak and win rate (confetti on a win)
+- Stats and settings saved on the device
+- Haptic feedback on phones
 
-### `npm start`
+## Running
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Install dependencies with [bun](https://bun.sh):
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+```sh
+bun install
+```
 
-### `npm test`
+Then start the app:
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```sh
+bun run start     # Expo dev server: scan the QR code with Expo Go
+bun run ios       # iOS simulator
+bun run android   # Android emulator
+bun run web       # in the browser
+```
 
-### `npm run build`
+## Development
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```sh
+bun test            # game engine tests
+bun run typecheck   # TypeScript
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Add native packages with `bunx expo install <package>` so their versions match the Expo SDK.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Project layout
 
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+| Path | Contents |
+| --- | --- |
+| `src/game/engine.ts` | Pure game logic: board creation, reveal, flood fill, flags, chording |
+| `src/game/presets.ts` | Difficulty presets and custom-board limits |
+| `src/store.tsx` | Saved settings and statistics |
+| `src/theme.tsx` | Light and dark palettes and shadows: restyle the app from here |
+| `src/components/` | Board, game-over/success overlay, shared UI |
+| `src/screens/` | Home, Game and Settings screens |
