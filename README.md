@@ -46,5 +46,5 @@ Add native packages with `bunx expo install <package>` so their versions match t
 | `src/game/presets.ts` | Difficulty presets and custom-board limits |
 | `src/store.tsx` | Saved settings and statistics |
 | `src/theme.tsx` | Light and dark palettes and shadows: restyle the app from here |
+| `src/app/` | Expo Router routes: `_layout.tsx` (fonts, theme, navigation stack), `index.tsx` (home), `game.tsx`, `settings.tsx` |
 | `src/components/` | Board, game-over/success overlay, shared UI |
-| `src/screens/` | Home, Game and Settings screens |

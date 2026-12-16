@@ -1,4 +1,5 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,7 +8,8 @@ import { DIFFICULTIES, DifficultyId, formatTime } from "../game/presets";
 import { useStore } from "../store";
 import { fonts, radius, useTheme } from "../theme";
 
-export function HomeScreen({ onPlay, onSettings }: { onPlay: () => void; onSettings: () => void }) {
+export default function HomeScreen() {
+	const router = useRouter();
 	const t = useTheme();
 	const insets = useSafeAreaInsets();
 	const { width } = useWindowDimensions();
@@ -41,7 +43,7 @@ export function HomeScreen({ onPlay, onSettings }: { onPlay: () => void; onSetti
 		>
 			<View style={styles.header}>
 				<View style={{ flex: 1 }} />
-				<RoundButton icon="settings-outline" label="Settings" onPress={onSettings} />
+				<RoundButton icon="settings-outline" label="Settings" onPress={() => router.push("/settings")} />
 			</View>
 
 			<Logo />
@@ -94,7 +96,7 @@ export function HomeScreen({ onPlay, onSettings }: { onPlay: () => void; onSetti
 				})}
 			</View>
 
-			<Button label="Play" icon="play" onPress={onPlay} style={{ marginTop: 30 }} />
+			<Button label="Play" icon="play" onPress={() => router.push("/game")} style={{ marginTop: 30 }} />
 
 			<Card style={styles.stats}>
 				<StatBox label="Played" value={`${s.played}`} />

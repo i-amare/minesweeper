@@ -1,4 +1,5 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -14,24 +15,32 @@ import {
 	reveal,
 	toggleFlag,
 } from "../game/engine";
-import { BoardConfig, formatTime } from "../game/presets";
+import { BoardConfig, DIFFICULTIES, formatTime } from "../game/presets";
 import { buzz } from "../haptics";
 import { useStore } from "../store";
 import { fonts, useTheme } from "../theme";
 
 const MAX_WIDTH = 560;
 
-export function GameScreen({
-	config,
-	title,
-	onHome,
-	onSettings,
-}: {
-	config: BoardConfig;
-	title: string;
-	onHome: () => void;
-	onSettings: () => void;
-}) {
+export default function GameScreen() {
+	const { settings, boardConfig } = useStore();
+
+	const title =
+		settings.difficulty === "custom"
+			? "Custom"
+			: (DIFFICULTIES.find((d) => d.id === settings.difficulty)?.label ?? "Easy");
+
+	// A new board starts whenever the board size or mine count changes.
+	const gameKey = `${settings.difficulty}-${boardConfig.rows}x${boardConfig.cols}-${boardConfig.mines}`;
+
+	return <Game key={gameKey} config={boardConfig} title={title} />;
+}
+
+function Game({ config, title }: { config: BoardConfig; title: string }) {
+	const router = useRouter();
+	const onHome = () => router.dismissTo("/");
+	// Pushed on top, so the round in progress stays mounted underneath.
+	const onSettings = () => router.push("/settings");
 	const t = useTheme();
 	const insets = useSafeAreaInsets();
 	const { width } = useWindowDimensions();

@@ -1,4 +1,5 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,7 +8,10 @@ import { CUSTOM_LIMITS, DIFFICULTIES, DifficultyId, formatTime } from "../game/p
 import { ThemeMode, useStore } from "../store";
 import { fonts, useTheme } from "../theme";
 
-export function SettingsScreen({ onBack }: { onBack: () => void }) {
+export default function SettingsScreen() {
+	const router = useRouter();
+	// On web, Settings can be opened directly by URL with nothing to go back to.
+	const onBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
 	const t = useTheme();
 	const insets = useSafeAreaInsets();
 	const { width } = useWindowDimensions();
