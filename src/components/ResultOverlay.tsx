@@ -1,10 +1,10 @@
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useEffect, useMemo, useRef } from "react";
-import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Animated, Easing, Text, View, useWindowDimensions } from "react-native";
 import { formatTime } from "../game/presets";
 import { DifficultyStats } from "../store";
-import { fonts, radius, useTheme } from "../theme";
-import { Body, Button, Card, InsetPill } from "./ui";
+import { cn } from "../theme";
+import { AnimatedView, Ionicons, MaterialCommunityIcons } from "./styled";
+import { Body, Button, Card, IconName, InsetPill } from "./ui";
 
 export interface ResultOverlayProps {
 	won: boolean;
@@ -20,7 +20,6 @@ export interface ResultOverlayProps {
 }
 
 export function ResultOverlay(p: ResultOverlayProps) {
-	const t = useTheme();
 	const fade = useRef(new Animated.Value(0)).current;
 	const pop = useRef(new Animated.Value(0)).current;
 	const badge = useRef(new Animated.Value(0)).current;
@@ -39,41 +38,42 @@ export function ResultOverlay(p: ResultOverlayProps) {
 	const winRate = p.stats.played ? Math.round((p.stats.won / p.stats.played) * 100) : 0;
 
 	return (
-		<Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { backgroundColor: t.overlay, opacity: fade }]}>
+		<AnimatedView
+			className="absolute inset-0 items-center justify-center bg-overlay p-5.5"
+			style={{ opacity: fade }}
+		>
 			{p.won && <Confetti />}
-			<Animated.View
+			<AnimatedView
+				className="w-full max-w-[420px]"
 				style={{
-					width: "100%",
-					maxWidth: 420,
 					transform: [
 						{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) },
 						{ translateY: pop.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) },
 					],
 				}}
 			>
-				<Card style={styles.card}>
-					<Animated.View
-						style={[
-							styles.badge,
-							{
-								backgroundColor: p.won ? t.tile : t.tileExploded,
-								boxShadow: p.won ? t.shadow.tile : `0px 0px 18px ${t.tileGlow}`,
-								transform: [
-									{ scale: badge },
-									{ rotate: badge.interpolate({ inputRange: [0, 1], outputRange: ["-30deg", "0deg"] }) },
-								],
-							},
-						]}
+				<Card className="items-center gap-3.5 px-6.5 pt-7.5 pb-6.5">
+					<AnimatedView
+						className={cn(
+							"mb-1.5 size-23 items-center justify-center rounded-lg",
+							p.won ? "bg-tile shadow-raised-tile" : "bg-tile-exploded shadow-exploded-lg"
+						)}
+						style={{
+							transform: [
+								{ scale: badge },
+								{ rotate: badge.interpolate({ inputRange: [0, 1], outputRange: ["-30deg", "0deg"] }) },
+							],
+						}}
 					>
 						{p.won ? (
-							<Ionicons name="trophy" size={44} color={t.tileIcon} />
+							<Ionicons name="trophy" size={44} className="text-tile-icon" />
 						) : (
-							<MaterialCommunityIcons name="bomb" size={46} color={t.tileIcon} />
+							<MaterialCommunityIcons name="bomb" size={46} className="text-tile-icon" />
 						)}
-					</Animated.View>
+					</AnimatedView>
 
-					<Text style={[styles.title, { color: t.text }]}>{p.won ? "Field cleared!" : "Game over"}</Text>
-					<Body style={{ textAlign: "center" }}>
+					<Text className="font-jost-bold text-[32px] text-foreground">{p.won ? "Field cleared!" : "Game over"}</Text>
+					<Body className="text-center">
 						{p.won
 							? p.isRecord
 								? `A new personal best on ${p.difficultyLabel}.`
@@ -82,13 +82,13 @@ export function ResultOverlay(p: ResultOverlayProps) {
 					</Body>
 
 					{p.won && p.isRecord && (
-						<View style={[styles.record, { backgroundColor: t.gold }]}>
-							<Ionicons name="star" size={14} color={t.accentText} />
-							<Text style={[styles.recordText, { color: t.accentText }]}>NEW RECORD</Text>
+						<View className="flex-row items-center gap-1.5 rounded-full bg-gold px-3 py-1.25">
+							<Ionicons name="star" size={14} className="text-on-accent" />
+							<Text className="font-jost-bold text-[12px] tracking-[1.4px] text-on-accent">NEW RECORD</Text>
 						</View>
 					)}
 
-					<View style={styles.statsRow}>
+					<View className="my-2.5 flex-row gap-3 self-stretch">
 						<Stat label="Time" value={formatTime(p.seconds)} icon="timer-outline" />
 						{p.won ? (
 							<Stat
@@ -110,37 +110,38 @@ export function ResultOverlay(p: ResultOverlayProps) {
 						label={p.won ? "Play again" : "Try again"}
 						icon="refresh"
 						onPress={p.onPlayAgain}
-						style={{ alignSelf: "stretch" }}
+						className="self-stretch"
 					/>
-					<View style={styles.secondaryRow}>
-						<Button label="View board" icon="eye-outline" variant="secondary" onPress={p.onViewBoard} style={{ flex: 1 }} />
-						<Button label="Home" icon="home-outline" variant="secondary" onPress={p.onHome} style={{ flex: 1 }} />
+					<View className="mt-1 flex-row gap-3 self-stretch">
+						<Button label="View board" icon="eye-outline" variant="secondary" onPress={p.onViewBoard} className="flex-1" />
+						<Button label="Home" icon="home-outline" variant="secondary" onPress={p.onHome} className="flex-1" />
 					</View>
 				</Card>
-			</Animated.View>
-		</Animated.View>
+			</AnimatedView>
+		</AnimatedView>
 	);
 }
 
-function Stat({ label, value, icon }: { label: string; value: string; icon: React.ComponentProps<typeof Ionicons>["name"] }) {
-	const t = useTheme();
+function Stat({ label, value, icon }: { label: string; value: string; icon: IconName }) {
 	return (
-		<View style={{ flex: 1, alignItems: "center", gap: 8 }}>
+		<View className="flex-1 items-center gap-2">
 			<InsetPill
-				icon={<Ionicons name={icon} size={16} color={t.accent} />}
+				icon={<Ionicons name={icon} size={16} className="text-accent" />}
 				text={value}
-				style={{ alignSelf: "stretch", paddingHorizontal: 6, gap: 6 }}
+				className="self-stretch"
+				compact
 			/>
-			<Text style={{ color: t.textMuted, fontFamily: fonts.semibold, fontSize: 12, letterSpacing: 0.8 }}>
+			<Text className="font-jost-semibold text-[12px] tracking-[0.8px] text-muted">
 				{label.toUpperCase()}
 			</Text>
 		</View>
 	);
 }
 
+const CONFETTI_COLORS = ["bg-accent", "bg-gold", "bg-number-3", "bg-success", "bg-number-4"];
+
 /** Falling confetti pieces in the theme's number colors. */
 function Confetti() {
-	const t = useTheme();
 	const { width, height } = useWindowDimensions();
 	const pieces = useMemo(
 		() =>
@@ -151,13 +152,13 @@ function Confetti() {
 				duration: 1800 + Math.random() * 1400,
 				spin: (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 540),
 				drift: (Math.random() - 0.5) * 120,
-				color: [t.accent, t.gold, t.numbers[3], t.success, t.numbers[4]][i % 5],
+				color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
 				round: Math.random() > 0.6,
 			})),
-		[width, t]
+		[width]
 	);
 	return (
-		<View pointerEvents="none" style={StyleSheet.absoluteFill}>
+		<View pointerEvents="none" className="absolute inset-0">
 			{pieces.map((piece, i) => (
 				<ConfettiPiece key={i} {...piece} height={height} />
 			))}
@@ -172,6 +173,7 @@ function ConfettiPiece(p: {
 	duration: number;
 	spin: number;
 	drift: number;
+	/** Background color class. */
 	color: string;
 	round: boolean;
 	height: number;
@@ -187,15 +189,12 @@ function ConfettiPiece(p: {
 		}).start();
 	}, [v, p.duration, p.delay]);
 	return (
-		<Animated.View
+		<AnimatedView
+			className={cn("absolute -top-5", p.color, p.round ? "rounded-full" : "rounded-[2px]")}
 			style={{
-				position: "absolute",
 				left: p.x,
-				top: -20,
 				width: p.size,
 				height: p.round ? p.size : p.size * 0.5,
-				borderRadius: p.round ? p.size / 2 : 2,
-				backgroundColor: p.color,
 				opacity: v.interpolate({ inputRange: [0, 0.85, 1], outputRange: [1, 1, 0] }),
 				transform: [
 					{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, p.height + 40] }) },
@@ -206,28 +205,3 @@ function ConfettiPiece(p: {
 		/>
 	);
 }
-
-const styles = StyleSheet.create({
-	backdrop: { alignItems: "center", justifyContent: "center", padding: 22 },
-	card: { padding: 26, paddingTop: 30, alignItems: "center", gap: 14 },
-	badge: {
-		width: 92,
-		height: 92,
-		borderRadius: radius.lg,
-		alignItems: "center",
-		justifyContent: "center",
-		marginBottom: 6,
-	},
-	title: { fontFamily: fonts.bold, fontSize: 32 },
-	record: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		paddingHorizontal: 12,
-		paddingVertical: 5,
-		borderRadius: radius.pill,
-	},
-	recordText: { fontFamily: fonts.bold, fontSize: 12, letterSpacing: 1.4 },
-	statsRow: { flexDirection: "row", gap: 12, alignSelf: "stretch", marginVertical: 10 },
-	secondaryRow: { flexDirection: "row", gap: 12, alignSelf: "stretch", marginTop: 4 },
-});

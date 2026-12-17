@@ -1,31 +1,21 @@
-import { Ionicons } from "@expo/vector-icons";
 import React, { useRef } from "react";
-import {
-	Animated,
-	Pressable,
-	PressableProps,
-	StyleProp,
-	StyleSheet,
-	Text,
-	TextStyle,
-	View,
-	ViewStyle,
-} from "react-native";
-import { fonts, radius, useTheme } from "../theme";
+import { Animated, Pressable, PressableProps, Text, View } from "react-native";
+import { cn } from "../theme";
+import { AnimatedView, Ionicons } from "./styled";
 
 export type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
 /** A Pressable that shrinks slightly while pressed. */
 export function Bouncy({
-	style,
-	containerStyle,
+	className,
+	containerClassName,
 	children,
 	scaleTo = 0.95,
 	...rest
 }: PressableProps & {
-	style?: StyleProp<ViewStyle>;
-	/** Layout style for the outer pressable (flex, alignSelf, margins). */
-	containerStyle?: StyleProp<ViewStyle>;
+	className?: string;
+	/** Layout classes for the outer pressable (flex, self-*, margins). */
+	containerClassName?: string;
 	scaleTo?: number;
 	children: React.ReactNode;
 }) {
@@ -33,23 +23,21 @@ export function Bouncy({
 	const to = (v: number) =>
 		Animated.spring(scale, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 6 }).start();
 	return (
-		<Pressable onPressIn={() => to(scaleTo)} onPressOut={() => to(1)} style={containerStyle} {...rest}>
-			<Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>
+		<Pressable onPressIn={() => to(scaleTo)} onPressOut={() => to(1)} className={containerClassName} {...rest}>
+			<AnimatedView className={className} style={{ transform: [{ scale }] }}>
+				{children}
+			</AnimatedView>
 		</Pressable>
 	);
 }
 
-export function Title({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) {
-	const t = useTheme();
-	return <Text style={[{ color: t.text, fontFamily: fonts.bold, fontSize: 28 }, style]}>{children}</Text>;
+export function Title({ children, className }: { children: React.ReactNode; className?: string }) {
+	return <Text className={cn("font-jost-bold text-[28px] text-foreground", className)}>{children}</Text>;
 }
 
-export function Body({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) {
-	const t = useTheme();
+export function Body({ children, className }: { children: React.ReactNode; className?: string }) {
 	return (
-		<Text style={[{ color: t.textMuted, fontFamily: fonts.medium, fontSize: 15, lineHeight: 21 }, style]}>
-			{children}
-		</Text>
+		<Text className={cn("font-jost-medium text-[15px] leading-[21px] text-muted", className)}>{children}</Text>
 	);
 }
 
@@ -60,32 +48,30 @@ export function Button({
 	icon,
 	onPress,
 	variant = "primary",
-	style,
+	className,
 }: {
 	label: string;
 	icon?: IconName;
 	onPress: () => void;
 	variant?: ButtonVariant;
-	style?: StyleProp<ViewStyle>;
+	/** Layout classes for the outer pressable (flex, self-*, margins). */
+	className?: string;
 }) {
-	const t = useTheme();
 	const primary = variant === "primary";
-	const fg = primary ? t.accentText : t.text;
+	const fg = primary ? "text-on-accent" : "text-foreground";
 	return (
 		<Bouncy
 			onPress={onPress}
 			accessibilityRole="button"
 			accessibilityLabel={label}
-			style={[
-				styles.button,
-				primary
-					? { backgroundColor: t.accent, boxShadow: t.shadow.tile }
-					: { backgroundColor: t.surface, boxShadow: t.shadow.raised },
-			]}
-			containerStyle={style}
+			className={cn(
+				"flex-row items-center justify-center gap-2.5 rounded-md px-5.5 py-4",
+				primary ? "bg-accent shadow-raised-tile" : "bg-surface shadow-raised"
+			)}
+			containerClassName={className}
 		>
-			{icon && <Ionicons name={icon} size={20} color={fg} />}
-			<Text style={[styles.buttonText, { color: fg }]}>{label}</Text>
+			{icon && <Ionicons name={icon} size={20} className={fg} />}
+			<Text className={cn("font-jost-bold text-[18px] tracking-[0.2px]", fg)}>{label}</Text>
 		</Bouncy>
 	);
 }
@@ -100,9 +86,8 @@ export function RoundButton({
 	icon: IconName;
 	onPress: () => void;
 	label: string;
-	size?: number;
+	size?: 44 | 48;
 }) {
-	const t = useTheme();
 	return (
 		<Bouncy
 			onPress={onPress}
@@ -110,64 +95,58 @@ export function RoundButton({
 			accessibilityLabel={label}
 			hitSlop={6}
 			scaleTo={0.9}
-			style={{
-				width: size,
-				height: size,
-				borderRadius: size / 2,
-				backgroundColor: t.surface,
-				boxShadow: t.shadow.raised,
-				alignItems: "center",
-				justifyContent: "center",
-			}}
+			className={cn(
+				"items-center justify-center rounded-full bg-surface shadow-raised",
+				size === 44 ? "size-11" : "size-12"
+			)}
 		>
-			<Ionicons name={icon} size={size * 0.46} color={t.text} />
+			<Ionicons name={icon} size={size * 0.46} className="text-foreground" />
 		</Bouncy>
 	);
 }
 
 /** A raised neumorphic panel. */
-export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
-	const t = useTheme();
-	return (
-		<View style={[{ backgroundColor: t.surface, borderRadius: radius.lg, boxShadow: t.shadow.raised }, style]}>
-			{children}
-		</View>
-	);
+export function Card({ children, className }: { children: React.ReactNode; className?: string }) {
+	return <View className={cn("rounded-lg bg-surface shadow-raised", className)}>{children}</View>;
 }
 
 /** Pressed-in counter like the timer and mine pills in the design. */
 export function InsetPill({
 	icon,
 	text,
-	style,
-	color,
+	className,
+	textClassName = "text-foreground",
+	compact,
 }: {
 	icon: React.ReactNode;
 	text: string;
-	style?: StyleProp<ViewStyle>;
-	color?: string;
+	/** Layout classes (min-w-*, self-*, margins). */
+	className?: string;
+	/** Text color class. */
+	textClassName?: string;
+	/** Tighter padding, for pills that share a row. */
+	compact?: boolean;
 }) {
-	const t = useTheme();
 	return (
 		<View
-			style={[
-				styles.pill,
-				{
-					backgroundColor: t.surface,
-					boxShadow: `${t.shadow.raisedSm}, ${t.shadow.inset}`,
-				},
-				style,
-			]}
+			className={cn(
+				"flex-row items-center justify-center rounded-sm bg-surface py-3 shadow-pill",
+				compact ? "gap-1.5 px-1.5" : "gap-3 px-5",
+				className
+			)}
 		>
 			{icon}
-			<Text style={[styles.pillText, { color: color ?? t.text }]}>{text}</Text>
+			<Text className={cn("font-jost-bold text-[20px] tracking-[0.5px] tabular-digits", textClassName)}>{text}</Text>
 		</View>
 	);
 }
 
 export function SectionTitle({ children }: { children: string }) {
-	const t = useTheme();
-	return <Text style={[styles.sectionTitle, { color: t.textFaint }]}>{children.toUpperCase()}</Text>;
+	return (
+		<Text className="mt-7.5 mb-3.5 ml-1.5 font-jost-bold text-[13px] tracking-[1.6px] text-faint">
+			{children.toUpperCase()}
+		</Text>
+	);
 }
 
 /** Segmented control: an inset track with a raised chip for the selection. */
@@ -180,32 +159,24 @@ export function Segmented<T extends string>({
 	value: T;
 	onChange: (v: T) => void;
 }) {
-	const t = useTheme();
 	return (
-		<View style={[styles.segmented, { backgroundColor: t.surface, boxShadow: t.shadow.inset }]}>
+		<View className="flex-row gap-1 rounded-md bg-surface p-1.25 shadow-pressed">
 			{options.map((o) => {
 				const active = o.value === value;
+				const fg = active ? "text-on-accent" : "text-muted";
 				return (
 					<Pressable
 						key={o.value}
 						onPress={() => onChange(o.value)}
 						accessibilityRole="button"
 						accessibilityState={{ selected: active }}
-						style={[
-							styles.segment,
-							active && { backgroundColor: t.accent, boxShadow: t.shadow.tile },
-						]}
+						className={cn(
+							"flex-1 flex-row items-center justify-center gap-1.5 rounded-sm py-2.75",
+							active && "bg-accent shadow-raised-tile"
+						)}
 					>
-						{o.icon && <Ionicons name={o.icon} size={16} color={active ? t.accentText : t.textMuted} />}
-						<Text
-							style={{
-								fontFamily: fonts.semibold,
-								fontSize: 14,
-								color: active ? t.accentText : t.textMuted,
-							}}
-						>
-							{o.label}
-						</Text>
+						{o.icon && <Ionicons name={o.icon} size={16} className={fg} />}
+						<Text className={cn("font-jost-semibold text-[14px]", fg)}>{o.label}</Text>
 					</Pressable>
 				);
 			})}
@@ -215,7 +186,6 @@ export function Segmented<T extends string>({
 
 /** A neumorphic on/off switch. */
 export function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
-	const t = useTheme();
 	const x = useRef(new Animated.Value(value ? 1 : 0)).current;
 	React.useEffect(() => {
 		Animated.spring(x, { toValue: value ? 1 : 0, useNativeDriver: true, bounciness: 8 }).start();
@@ -225,17 +195,13 @@ export function Toggle({ value, onChange }: { value: boolean; onChange: (v: bool
 			onPress={() => onChange(!value)}
 			accessibilityRole="switch"
 			accessibilityState={{ checked: value }}
-			style={[styles.toggle, { backgroundColor: t.surface, boxShadow: t.shadow.inset }]}
+			className="h-8 w-13.5 rounded-full bg-surface p-1 shadow-pressed"
 		>
-			<Animated.View
-				style={[
-					styles.knob,
-					{
-						backgroundColor: value ? t.accent : t.surface,
-						boxShadow: value ? t.shadow.tile : t.shadow.raisedSm,
-						transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 22] }) }],
-					},
-				]}
+			<AnimatedView
+				className={cn("size-6 rounded-full", value ? "bg-accent shadow-raised-tile" : "bg-surface shadow-raised-sm")}
+				style={{
+					transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 22] }) }],
+				}}
 			/>
 		</Pressable>
 	);
@@ -256,19 +222,18 @@ export function Row({
 	onPress?: () => void;
 	last?: boolean;
 }) {
-	const t = useTheme();
 	return (
 		<Pressable
 			onPress={onPress}
 			disabled={!onPress}
-			style={[styles.row, !last && { borderBottomWidth: 1, borderBottomColor: divider(t.dark) }]}
+			className={cn("flex-row items-center gap-3.5 px-4 py-3.75", !last && "border-b border-divider")}
 		>
-			<View style={[styles.rowIcon, { backgroundColor: t.surface, boxShadow: t.shadow.raisedSm }]}>
-				<Ionicons name={icon} size={18} color={t.accent} />
+			<View className="size-9 items-center justify-center rounded-sm bg-surface shadow-raised-sm">
+				<Ionicons name={icon} size={18} className="text-accent" />
 			</View>
-			<View style={{ flex: 1 }}>
-				<Text style={[styles.rowTitle, { color: t.text }]}>{title}</Text>
-				{subtitle && <Text style={[styles.rowSubtitle, { color: t.textMuted }]}>{subtitle}</Text>}
+			<View className="flex-1">
+				<Text className="font-jost-semibold text-[16px] text-foreground">{title}</Text>
+				{subtitle && <Text className="mt-px font-jost-medium text-[13px] text-muted">{subtitle}</Text>}
 			</View>
 			{right}
 		</Pressable>
@@ -307,24 +272,23 @@ export function Stepper({
 	onChange: (v: number) => void;
 	last?: boolean;
 }) {
-	const t = useTheme();
 	const pct = max > min ? (value - min) / (max - min) : 1;
 	return (
-		<View style={[styles.stepper, !last && { borderBottomWidth: 1, borderBottomColor: divider(t.dark) }]}>
-			<View style={{ flex: 1, gap: 10 }}>
-				<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-					<Text style={[styles.rowTitle, { color: t.text }]}>{label}</Text>
-					<Text style={[styles.rowSubtitle, { color: t.textFaint }]}>
+		<View className={cn("flex-row items-center gap-4 p-4", !last && "border-b border-divider")}>
+			<View className="flex-1 gap-2.5">
+				<View className="flex-row justify-between">
+					<Text className="font-jost-semibold text-[16px] text-foreground">{label}</Text>
+					<Text className="mt-px font-jost-medium text-[13px] text-faint">
 						{min}–{max}
 					</Text>
 				</View>
-				<View style={[styles.track, { backgroundColor: t.surface, boxShadow: t.shadow.inset }]}>
-					<View style={[styles.trackFill, { width: `${pct * 100}%`, backgroundColor: t.accent }]} />
+				<View className="h-2 overflow-hidden rounded-full bg-surface shadow-pressed">
+					<View className="h-2 rounded-full bg-accent" style={{ width: `${pct * 100}%` }} />
 				</View>
 			</View>
-			<View style={styles.stepperControls}>
+			<View className="flex-row items-center gap-2">
 				<StepButton icon="remove" disabled={value <= min} onPress={() => onChange(Math.max(min, value - 1))} />
-				<Text style={[styles.stepperValue, { color: t.text }]}>{value}</Text>
+				<Text className="min-w-8 text-center font-jost-bold text-[18px] text-foreground tabular-digits">{value}</Text>
 				<StepButton icon="add" disabled={value >= max} onPress={() => onChange(Math.min(max, value + 1))} />
 			</View>
 		</View>
@@ -332,75 +296,18 @@ export function Stepper({
 }
 
 function StepButton({ icon, onPress, disabled }: { icon: IconName; onPress: () => void; disabled: boolean }) {
-	const t = useTheme();
 	return (
 		<Bouncy
 			onPress={onPress}
 			disabled={disabled}
 			scaleTo={0.85}
 			accessibilityLabel={icon === "add" ? "Increase" : "Decrease"}
-			style={[
-				styles.stepButton,
-				{ backgroundColor: t.surface, boxShadow: t.shadow.raisedSm },
-				disabled && { opacity: 0.35 },
-			]}
+			className={cn(
+				"size-9 items-center justify-center rounded-sm bg-surface shadow-raised-sm",
+				disabled && "opacity-35"
+			)}
 		>
-			<Ionicons name={icon} size={18} color={t.text} />
+			<Ionicons name={icon} size={18} className="text-foreground" />
 		</Bouncy>
 	);
 }
-
-const divider = (dark: boolean) => (dark ? "rgba(255,255,255,0.05)" : "rgba(120,100,60,0.12)");
-
-const styles = StyleSheet.create({
-	button: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "center",
-		gap: 10,
-		paddingVertical: 16,
-		paddingHorizontal: 22,
-		borderRadius: radius.md,
-	},
-	buttonText: { fontSize: 18, fontFamily: fonts.bold, letterSpacing: 0.2 },
-	pill: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "center",
-		gap: 12,
-		borderRadius: radius.sm + 2,
-		paddingVertical: 12,
-		paddingHorizontal: 20,
-	},
-	pillText: { fontSize: 20, fontFamily: fonts.bold, fontVariant: ["tabular-nums"], letterSpacing: 0.5 },
-	sectionTitle: {
-		fontSize: 13,
-		fontFamily: fonts.bold,
-		letterSpacing: 1.6,
-		marginTop: 30,
-		marginBottom: 14,
-		marginLeft: 6,
-	},
-	segmented: { flexDirection: "row", borderRadius: radius.md, padding: 5, gap: 4 },
-	segment: {
-		flex: 1,
-		flexDirection: "row",
-		gap: 6,
-		alignItems: "center",
-		justifyContent: "center",
-		paddingVertical: 11,
-		borderRadius: radius.sm + 2,
-	},
-	toggle: { width: 54, height: 32, borderRadius: 16, padding: 4 },
-	knob: { width: 24, height: 24, borderRadius: 12 },
-	row: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 15, paddingHorizontal: 16 },
-	rowIcon: { width: 36, height: 36, borderRadius: radius.sm + 2, alignItems: "center", justifyContent: "center" },
-	rowTitle: { fontSize: 16, fontFamily: fonts.semibold },
-	rowSubtitle: { fontSize: 13, fontFamily: fonts.medium, marginTop: 1 },
-	stepper: { flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 16, paddingHorizontal: 16 },
-	track: { height: 8, borderRadius: 4, overflow: "hidden" },
-	trackFill: { height: 8, borderRadius: 4 },
-	stepperControls: { flexDirection: "row", alignItems: "center", gap: 8 },
-	stepButton: { width: 36, height: 36, borderRadius: radius.sm + 2, alignItems: "center", justifyContent: "center" },
-	stepperValue: { fontSize: 18, fontFamily: fonts.bold, minWidth: 32, textAlign: "center", fontVariant: ["tabular-nums"] },
-});

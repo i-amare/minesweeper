@@ -56,18 +56,18 @@ export function createBoard(rows: number, cols: number, mines: number): Board {
 }
 
 export function neighbours(board: Board, { row, col }: Coords): Coords[] {
-	const out: Coords[] = [];
-	for (let dr = -1; dr <= 1; dr++) {
-		for (let dc = -1; dc <= 1; dc++) {
-			if (dr === 0 && dc === 0) continue;
-			const r = row + dr;
-			const c = col + dc;
+	const numAdjacent: Coords[] = [];
+	for (let rowOffset = -1; rowOffset <= 1; rowOffset++) {
+		for (let columnOffset = -1; columnOffset <= 1; columnOffset++) {
+			if (rowOffset === 0 && columnOffset === 0) continue;
+			const r = row + rowOffset;
+			const c = col + columnOffset;
 			if (r >= 0 && r < board.rows && c >= 0 && c < board.cols) {
-				out.push({ row: r, col: c });
+				numAdjacent.push({ row: r, col: c });
 			}
 		}
 	}
-	return out;
+	return numAdjacent;
 }
 
 const cloneCells = (cells: Cell[][]) => cells.map((row) => row.map((c) => ({ ...c })));
@@ -76,6 +76,7 @@ const cloneCells = (cells: Cell[][]) => cells.map((row) => row.map((c) => ({ ...
  * Places mines anywhere except the tapped cell and (when there is room) its
  * neighbours, so the first reveal always opens an area.
  */
+// TODO: Place mines before the first button is pressed
 export function placeMines(board: Board, safe: Coords, rng: Rng = Math.random): Board {
 	const cells = cloneCells(board.cells);
 	const excluded = new Set<string>([`${safe.row},${safe.col}`]);

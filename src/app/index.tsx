@@ -1,18 +1,14 @@
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { Ionicons, MaterialCommunityIcons } from "../components/styled";
 import { Body, Button, Card, RoundButton } from "../components/ui";
 import { DIFFICULTIES, DifficultyId, formatTime } from "../game/presets";
 import { useStore } from "../store";
-import { fonts, radius, useTheme } from "../theme";
+import { NUMBER_TEXT, cn } from "../theme";
 
 export default function HomeScreen() {
 	const router = useRouter();
-	const t = useTheme();
-	const insets = useSafeAreaInsets();
-	const { width } = useWindowDimensions();
 	const { settings, stats, updateSettings } = useStore();
 
 	const options: { id: DifficultyId; label: string; blurb: string; size: string }[] = [
@@ -35,22 +31,19 @@ export default function HomeScreen() {
 
 	return (
 		<ScrollView
-			style={{ backgroundColor: t.background }}
-			contentContainerStyle={[
-				styles.content,
-				{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 30, width: Math.min(width, 560) },
-			]}
+			className="bg-background"	
+			contentContainerClassName="w-full max-w-[560px] self-center px-5.5 pt-safe-offset-4 pb-safe-offset-7.5"
 		>
-			<View style={styles.header}>
-				<View style={{ flex: 1 }} />
+			<View className="flex-row items-center">
+				<View className="flex-1" />
 				<RoundButton icon="settings-outline" label="Settings" onPress={() => router.push("/settings")} />
 			</View>
 
 			<Logo />
-			<Text style={[styles.title, { color: t.text }]}>Minesweeper</Text>
-			<Body style={{ textAlign: "center", marginBottom: 26 }}>Clear the field without touching a mine.</Body>
+			<Text className="mt-5 text-center font-jost-bold text-[40px] text-foreground">Minesweeper</Text>
+			<Body className="mb-6.5 text-center">Clear the field without touching a mine.</Body>
 
-			<View style={{ gap: 16 }}>
+			<View className="gap-4">
 				{options.map((o) => {
 					const active = settings.difficulty === o.id;
 					const best = stats[o.id].bestTime;
@@ -62,31 +55,28 @@ export default function HomeScreen() {
 							accessibilityState={{ checked: active }}
 						>
 							<View
-								style={[
-									styles.option,
-									{
-										backgroundColor: t.surface,
-										boxShadow: active ? t.shadow.inset : t.shadow.raised,
-									},
-								]}
+								className={cn(
+									"flex-row items-center gap-3.5 rounded-lg bg-surface px-4.5 py-4",
+									active ? "shadow-pressed" : "shadow-raised"
+								)}
 							>
 								<View
-									style={[
-										styles.radio,
-										active
-											? { backgroundColor: t.accent, boxShadow: t.shadow.tile }
-											: { backgroundColor: t.surface, boxShadow: t.shadow.inset },
-									]}
+									className={cn(
+										"size-6.5 items-center justify-center rounded-full",
+										active ? "bg-accent shadow-raised-tile" : "bg-surface shadow-pressed"
+									)}
 								>
-									{active && <Ionicons name="checkmark" size={16} color={t.accentText} />}
+									{active && <Ionicons name="checkmark" size={16} className="text-on-accent" />}
 								</View>
-								<View style={{ flex: 1 }}>
-									<Text style={[styles.optionLabel, { color: active ? t.accent : t.text }]}>{o.label}</Text>
-									<Text style={[styles.optionMeta, { color: t.textMuted }]}>{o.size}</Text>
+								<View className="flex-1">
+									<Text className={cn("font-jost-bold text-[19px]", active ? "text-accent" : "text-foreground")}>
+										{o.label}
+									</Text>
+									<Text className="font-jost-medium text-[13px] text-muted">{o.size}</Text>
 								</View>
-								<View style={{ alignItems: "flex-end" }}>
-									<Text style={[styles.optionMeta, { color: t.textFaint }]}>Best</Text>
-									<Text style={[styles.optionBest, { color: t.text }]}>
+								<View className="items-end">
+									<Text className="font-jost-medium text-[13px] text-faint">Best</Text>
+									<Text className="font-jost-bold text-[16px] text-foreground tabular-digits">
 										{best !== null ? formatTime(best) : "—"}
 									</Text>
 								</View>
@@ -96,9 +86,9 @@ export default function HomeScreen() {
 				})}
 			</View>
 
-			<Button label="Play" icon="play" onPress={() => router.push("/game")} style={{ marginTop: 30 }} />
+			<Button label="Play" icon="play" onPress={() => router.push("/game")} className="mt-7.5" />
 
-			<Card style={styles.stats}>
+			<Card className="mt-7.5 flex-row px-1.5 py-4.5">
 				<StatBox label="Played" value={`${s.played}`} />
 				<StatBox label="Win rate" value={`${winRate}%`} />
 				<StatBox label="Streak" value={`${s.streak}`} />
@@ -109,36 +99,32 @@ export default function HomeScreen() {
 }
 
 function StatBox({ label, value }: { label: string; value: string }) {
-	const t = useTheme();
 	return (
-		<View style={{ flex: 1, alignItems: "center", gap: 2 }}>
-			<Text style={{ color: t.text, fontFamily: fonts.bold, fontSize: 22 }}>{value}</Text>
-			<Text style={{ color: t.textMuted, fontFamily: fonts.medium, fontSize: 12 }}>{label}</Text>
+		<View className="flex-1 items-center gap-0.5">
+			<Text className="font-jost-bold text-[22px] text-foreground">{value}</Text>
+			<Text className="font-jost-medium text-[12px] text-muted">{label}</Text>
 		</View>
 	);
 }
 
 /** A small 3×3 board echoing the game tiles. */
 function Logo() {
-	const t = useTheme();
 	const layout: (number | "h" | "f")[] = ["h", 2, 1, 1, "h", "f", 1, 2, "h"];
 	return (
-		<View style={styles.logo}>
+		<View className="mt-1.5 w-39 flex-row flex-wrap gap-2.5 self-center">
 			{layout.map((v, i) => {
 				const hidden = v === "h" || v === "f";
 				return (
 					<View
 						key={i}
-						style={[
-							styles.logoTile,
-							hidden
-								? { backgroundColor: t.tile, boxShadow: t.shadow.tile }
-								: { backgroundColor: t.tileRevealed, boxShadow: t.shadow.raisedSm },
-						]}
+						className={cn(
+							"size-11 items-center justify-center rounded-sm",
+							hidden ? "bg-tile shadow-raised-tile" : "bg-tile-revealed shadow-raised-sm"
+						)}
 					>
-						{v === "f" && <MaterialCommunityIcons name="flag-variant" size={20} color={t.tileIcon} />}
+						{v === "f" && <MaterialCommunityIcons name="flag-variant" size={20} className="text-tile-icon" />}
 						{typeof v === "number" && (
-							<Text style={{ color: t.numbers[v], fontFamily: fonts.bold, fontSize: 20 }}>{v}</Text>
+							<Text className={cn("font-jost-bold text-[20px]", NUMBER_TEXT[v])}>{v}</Text>
 						)}
 					</View>
 				);
@@ -146,25 +132,3 @@ function Logo() {
 		</View>
 	);
 }
-
-const styles = StyleSheet.create({
-	content: { paddingHorizontal: 22, alignSelf: "center" },
-	header: { flexDirection: "row", alignItems: "center" },
-	title: { fontFamily: fonts.bold, fontSize: 40, textAlign: "center", marginTop: 20 },
-	logo: { width: 156, flexDirection: "row", flexWrap: "wrap", gap: 10, alignSelf: "center", marginTop: 6 },
-	logoTile: { width: 44, height: 44, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-	option: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 14,
-		paddingVertical: 16,
-		paddingHorizontal: 18,
-		borderRadius: radius.lg,
-	},
-	radio: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },
-	optionLabel: { fontFamily: fonts.bold, fontSize: 19 },
-	optionMeta: { fontFamily: fonts.medium, fontSize: 13 },
-	optionBest: { fontFamily: fonts.bold, fontSize: 16, fontVariant: ["tabular-nums"] },
-	stats: { flexDirection: "row", marginTop: 30, paddingVertical: 18, paddingHorizontal: 6 },
-});
-

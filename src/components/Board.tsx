@@ -1,8 +1,8 @@
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { memo, useEffect, useRef } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, Text, View } from "react-native";
 import { Board as BoardModel, Cell, Coords } from "../game/engine";
-import { Theme, fonts, useTheme } from "../theme";
+import { NUMBER_TEXT, cn } from "../theme";
+import { MaterialCommunityIcons } from "./styled";
 
 interface TileProps {
 	cell: Cell;
@@ -11,13 +11,11 @@ interface TileProps {
 	size: number;
 	onPress: (pos: Coords) => void;
 	onLongPress: (pos: Coords) => void;
-	theme: Theme;
 	/** Delay before the tile fades in after a reveal, for a ripple effect. */
 	delay: number;
 }
 
-function TileView({ cell, row, col, size, onPress, onLongPress, theme: t, delay }: TileProps) {
-	const r = Math.round(size * 0.2);
+function TileView({ cell, row, col, size, onPress, onLongPress, delay }: TileProps) {
 	const icon = Math.round(size * 0.5);
 	const reveal = useRef(new Animated.Value(cell.revealed ? 1 : 0)).current;
 	const wasRevealed = useRef(cell.revealed);
@@ -32,35 +30,33 @@ function TileView({ cell, row, col, size, onPress, onLongPress, theme: t, delay 
 	}, [cell.revealed, delay, reveal]);
 
 	let body: React.ReactNode = null;
-	let face: object;
+	let face: string;
 
 	if (!cell.revealed) {
-		face = { backgroundColor: t.tile, boxShadow: t.shadow.tile };
+		face = "bg-tile shadow-raised-tile";
 		if (cell.flagged) {
 			body = cell.wrongFlag ? (
-				<MaterialCommunityIcons name="flag-remove" size={icon} color={t.tileIcon} style={{ opacity: 0.75 }} />
+				<MaterialCommunityIcons name="flag-remove" size={icon} className="text-tile-icon opacity-75" />
 			) : (
-				<MaterialCommunityIcons name="flag-variant" size={icon} color={t.tileIcon} />
+				<MaterialCommunityIcons name="flag-variant" size={icon} className="text-tile-icon" />
 			);
 		}
 	} else if (cell.mine) {
-		face = cell.exploded
-			? { backgroundColor: t.tileExploded, boxShadow: `0px 0px 14px ${t.tileGlow}` }
-			: { backgroundColor: t.tileRevealed, boxShadow: t.shadow.raisedSm };
+		face = cell.exploded ? "bg-tile-exploded shadow-exploded" : "bg-tile-revealed shadow-raised-sm";
 		body = (
-			<MaterialCommunityIcons name="bomb" size={icon} color={cell.exploded ? t.tileIcon : t.danger} />
+			<MaterialCommunityIcons
+				name="bomb"
+				size={icon}
+				className={cell.exploded ? "text-tile-icon" : "text-danger"}
+			/>
 		);
 	} else {
-		face = { backgroundColor: t.tileRevealed, boxShadow: t.shadow.raisedSm };
+		face = "bg-tile-revealed shadow-raised-sm";
 		if (cell.adjacent > 0) {
 			body = (
 				<Text
-					style={{
-						color: t.numbers[cell.adjacent],
-						fontFamily: fonts.bold,
-						fontSize: Math.round(size * 0.46),
-						lineHeight: Math.round(size * 0.6),
-					}}
+					className={cn("font-jost-bold", NUMBER_TEXT[cell.adjacent])}
+					style={{ fontSize: Math.round(size * 0.46), lineHeight: Math.round(size * 0.6) }}
 				>
 					{cell.adjacent}
 				</Text>
@@ -84,9 +80,14 @@ function TileView({ cell, row, col, size, onPress, onLongPress, theme: t, delay 
 			onLongPress={() => onLongPress({ row, col })}
 			delayLongPress={280}
 			accessibilityLabel={`Row ${row + 1}, column ${col + 1}: ${label}`}
-			style={({ pressed }) => ({ transform: [{ scale: pressed && !cell.revealed ? 0.9 : 1 }] })}
+			// Not `active:scale-90`: it sets CSS variables, which on iOS and Android
+			// leaves the tile with its old theme after a light/dark switch.
+			className={cell.revealed ? undefined : "active:transform-[scale(0.9)]"}
 		>
-			<View style={[styles.tile, { width: size, height: size, borderRadius: r }, face]}>
+			<View
+				className={cn("items-center justify-center", face)}
+				style={{ width: size, height: size, borderRadius: Math.round(size * 0.2) }}
+			>
 				{cell.revealed ? (
 					<Animated.View
 						style={{
@@ -114,7 +115,6 @@ const Tile = memo(
 		a.cell.exploded === b.cell.exploded &&
 		a.cell.wrongFlag === b.cell.wrongFlag &&
 		a.size === b.size &&
-		a.theme === b.theme &&
 		a.onPress === b.onPress &&
 		a.onLongPress === b.onLongPress
 );
@@ -134,16 +134,15 @@ export function Board({
 	/** Last tapped cell; reveals ripple outward from it. */
 	origin: Coords | null;
 }) {
-	const theme = useTheme();
 	const gapRatio = 0.2;
 	const raw = width / (board.cols + (board.cols - 1) * gapRatio);
 	const size = Math.max(22, Math.min(56, Math.floor(raw)));
 	const gap = Math.max(3, Math.round(size * gapRatio));
 
 	return (
-		<View style={{ gap, alignSelf: "center" }}>
+		<View className="self-center" style={{ gap }}>
 			{board.cells.map((row, r) => (
-				<View key={r} style={{ flexDirection: "row", gap }}>
+				<View key={r} className="flex-row" style={{ gap }}>
 					{row.map((cell, c) => (
 						<Tile
 							key={c}
@@ -151,7 +150,6 @@ export function Board({
 							row={r}
 							col={c}
 							size={size}
-							theme={theme}
 							onPress={onPress}
 							onLongPress={onLongPress}
 							delay={
@@ -164,7 +162,3 @@ export function Board({
 		</View>
 	);
 }
-
-const styles = StyleSheet.create({
-	tile: { alignItems: "center", justifyContent: "center" },
-});

@@ -1,10 +1,9 @@
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Animated, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { Board } from "../components/Board";
 import { ResultOverlay } from "../components/ResultOverlay";
+import { Ionicons, MaterialCommunityIcons } from "../components/styled";
 import { InsetPill, RoundButton, Segmented } from "../components/ui";
 import {
 	Board as BoardModel,
@@ -18,7 +17,7 @@ import {
 import { BoardConfig, DIFFICULTIES, formatTime } from "../game/presets";
 import { buzz } from "../haptics";
 import { useStore } from "../store";
-import { fonts, useTheme } from "../theme";
+import { cn } from "../theme";
 
 const MAX_WIDTH = 560;
 
@@ -41,8 +40,6 @@ function Game({ config, title }: { config: BoardConfig; title: string }) {
 	const onHome = () => router.dismissTo("/");
 	// Pushed on top, so the round in progress stays mounted underneath.
 	const onSettings = () => router.push("/settings");
-	const t = useTheme();
-	const insets = useSafeAreaInsets();
 	const { width } = useWindowDimensions();
 	const { settings, stats, recordResult } = useStore();
 
@@ -150,50 +147,46 @@ function Game({ config, title }: { config: BoardConfig; title: string }) {
 	const pct = progress(board);
 
 	return (
-		<View style={[styles.root, { backgroundColor: t.background, paddingTop: insets.top + 12 }]}>
-			<View style={[styles.column, { width: contentWidth }]}>
-				<View style={styles.header}>
+		<View className="flex-1 items-center bg-background pt-safe-offset-3">
+			<View className="w-full max-w-[560px] px-5">
+				<View className="flex-row items-center gap-3 py-2.5">
 					<RoundButton icon="chevron-back" label="Back to home" onPress={onHome} size={44} />
-					<Text style={[styles.title, { color: t.text }]} numberOfLines={1}>
+					<Text className="ml-1 flex-1 font-jost-bold text-[30px] tracking-[0.3px] text-foreground" numberOfLines={1}>
 						{title}
 					</Text>
 					<RoundButton icon="refresh" label="New game" onPress={newGame} size={44} />
 					<RoundButton icon="settings-outline" label="Settings" onPress={onSettings} size={44} />
 				</View>
 
-				<View style={styles.hud}>
+				<View className="mt-4.5 flex-row items-center justify-between">
 					{settings.showTimer ? (
 						<InsetPill
-							icon={<Ionicons name="stopwatch-outline" size={24} color={t.text} />}
+							icon={<Ionicons name="stopwatch-outline" size={24} className="text-foreground" />}
 							text={formatTime(elapsed)}
-							style={styles.hudPill}
+							className="min-w-37.5"
 						/>
 					) : (
 						<View />
 					)}
 					<InsetPill
-						icon={<MaterialCommunityIcons name="bomb" size={24} color={t.text} />}
+						icon={<MaterialCommunityIcons name="bomb" size={24} className="text-foreground" />}
 						text={`${minesLeft}`}
-						style={[styles.hudPill, { minWidth: 110 }]}
-						color={minesLeft < 0 ? t.danger : t.text}
+						className="min-w-27.5"
+						textClassName={minesLeft < 0 ? "text-danger" : undefined}
 					/>
 				</View>
 
-				<View style={[styles.progressTrack, { backgroundColor: t.surface, boxShadow: t.shadow.inset }]}>
+				<View className="mt-5 h-1.5 overflow-hidden rounded-full bg-surface shadow-pressed">
 					<View
-						style={{
-							width: `${Math.round(pct * 100)}%`,
-							height: "100%",
-							borderRadius: 3,
-							backgroundColor: board.status === "lost" ? t.danger : t.accent,
-						}}
+						className={cn("h-full rounded-full", board.status === "lost" ? "bg-danger" : "bg-accent")}
+						style={{ width: `${Math.round(pct * 100)}%` }}
 					/>
 				</View>
 			</View>
 
 			<ScrollView
-				style={{ flex: 1, alignSelf: "stretch" }}
-				contentContainerStyle={styles.boardScroll}
+				className="flex-1 self-stretch"
+				contentContainerClassName="grow justify-center px-5 py-5.5"
 				showsVerticalScrollIndicator={false}
 			>
 				<Animated.View style={{ transform: [{ translateX: shake }] }}>
@@ -201,7 +194,7 @@ function Game({ config, title }: { config: BoardConfig; title: string }) {
 				</Animated.View>
 			</ScrollView>
 
-			<View style={[styles.column, styles.footer, { width: contentWidth, paddingBottom: insets.bottom + 16 }]}>
+			<View className="w-full max-w-[560px] gap-2.5 px-5 pt-1.5 pb-safe-offset-4">
 				{done && !showResult && result ? (
 					<RoundBanner
 						won={result.won}
@@ -218,7 +211,7 @@ function Game({ config, title }: { config: BoardConfig; title: string }) {
 								{ value: "flag", label: "Flag", icon: "flag-outline" },
 							]}
 						/>
-						<Text style={[styles.hint, { color: t.textFaint }]}>
+						<Text className="text-center font-jost-medium text-[13px] text-faint">
 							{board.status === "ready"
 								? "Tap any tile to start. Your first tap is always safe."
 								: settings.longPressFlag
@@ -249,37 +242,16 @@ function Game({ config, title }: { config: BoardConfig; title: string }) {
 }
 
 function RoundBanner({ won, text, onPress }: { won: boolean; text: string; onPress: () => void }) {
-	const t = useTheme();
 	return (
 		<Text
 			onPress={onPress}
 			accessibilityRole="button"
-			style={{
-				textAlign: "center",
-				paddingVertical: 16,
-				borderRadius: 14,
-				overflow: "hidden",
-				fontFamily: fonts.bold,
-				fontSize: 17,
-				color: t.accentText,
-				backgroundColor: won ? t.tile : t.tileExploded,
-				boxShadow: t.shadow.tile,
-			}}
+			className={cn(
+				"overflow-hidden rounded-md py-4 text-center font-jost-bold text-[17px] text-on-accent shadow-raised-tile",
+				won ? "bg-tile" : "bg-tile-exploded"
+			)}
 		>
 			{text}
 		</Text>
 	);
 }
-
-const styles = StyleSheet.create({
-	root: { flex: 1, alignItems: "center" },
-	column: { paddingHorizontal: 20 },
-	header: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
-	title: { flex: 1, fontFamily: fonts.bold, fontSize: 30, letterSpacing: 0.3, marginLeft: 4 },
-	hud: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 18 },
-	hudPill: { minWidth: 150 },
-	progressTrack: { height: 6, borderRadius: 3, marginTop: 20, overflow: "hidden" },
-	boardScroll: { paddingVertical: 22, paddingHorizontal: 20, flexGrow: 1, justifyContent: "center" },
-	footer: { gap: 10, paddingTop: 6 },
-	hint: { textAlign: "center", fontFamily: fonts.medium, fontSize: 13 },
-});

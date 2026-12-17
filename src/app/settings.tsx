@@ -1,20 +1,16 @@
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScrollView, Text, View } from "react-native";
+import { Ionicons, MaterialCommunityIcons } from "../components/styled";
 import { Card, Row, RoundButton, SectionTitle, Segmented, Stepper, ToggleRow } from "../components/ui";
 import { CUSTOM_LIMITS, DIFFICULTIES, DifficultyId, formatTime } from "../game/presets";
 import { ThemeMode, useStore } from "../store";
-import { fonts, useTheme } from "../theme";
+import { NUMBER_TEXT, cn } from "../theme";
 
 export default function SettingsScreen() {
 	const router = useRouter();
 	// On web, Settings can be opened directly by URL with nothing to go back to.
 	const onBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
-	const t = useTheme();
-	const insets = useSafeAreaInsets();
-	const { width } = useWindowDimensions();
 	const { settings, stats, updateSettings, resetStats } = useStore();
 	const [confirmReset, setConfirmReset] = useState(false);
 
@@ -35,16 +31,11 @@ export default function SettingsScreen() {
 	];
 
 	return (
-		<View style={{ flex: 1, backgroundColor: t.background }}>
-			<ScrollView
-				contentContainerStyle={[
-					styles.content,
-					{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40, width: Math.min(width, 560) },
-				]}
-			>
-				<View style={styles.header}>
+		<View className="flex-1 bg-background">
+			<ScrollView contentContainerClassName="w-full max-w-[560px] self-center px-5.5 pt-safe-offset-3 pb-safe-offset-10">
+				<View className="flex-row items-center gap-4 py-2.5">
 					<RoundButton icon="chevron-back" label="Back" onPress={onBack} size={44} />
-					<Text style={[styles.title, { color: t.text }]}>Settings</Text>
+					<Text className="font-jost-bold text-[30px] text-foreground">Settings</Text>
 				</View>
 
 				<SectionTitle>Appearance</SectionTitle>
@@ -64,7 +55,7 @@ export default function SettingsScreen() {
 					onChange={(difficulty) => updateSettings({ difficulty })}
 					options={rows.map((r) => ({ value: r.id, label: r.label }))}
 				/>
-				<Text style={[styles.note, { color: t.textMuted }]}>
+				<Text className="mt-3 ml-1.5 font-jost-medium text-[13px] text-muted">
 					{settings.difficulty === "custom"
 						? "Build your own board below."
 						: (() => {
@@ -74,7 +65,7 @@ export default function SettingsScreen() {
 					Changes start a new game.
 				</Text>
 				{settings.difficulty === "custom" && (
-					<Card style={{ marginTop: 16 }}>
+					<Card className="mt-4">
 						<Stepper
 							label="Columns"
 							value={c.cols}
@@ -134,9 +125,12 @@ export default function SettingsScreen() {
 
 				<SectionTitle>Statistics</SectionTitle>
 				<Card>
-					<View style={[styles.statRow, styles.statHeader]}>
+					<View className="flex-row px-4 pt-4 pb-2.5">
 						{["", "Played", "Won", "Best", "Streak"].map((h, i) => (
-							<Text key={i} style={[styles.statCell, i === 0 && styles.statFirst, { color: t.textFaint }]}>
+							<Text
+								key={i}
+								className={cn("font-jost-semibold text-[14px] text-faint", i === 0 ? "flex-[1.4]" : "flex-1 text-center")}
+							>
 								{h}
 							</Text>
 						))}
@@ -144,16 +138,12 @@ export default function SettingsScreen() {
 					{rows.map((r) => {
 						const s = stats[r.id];
 						return (
-							<View key={r.id} style={styles.statRow}>
-								<Text style={[styles.statCell, styles.statFirst, { color: t.text, fontFamily: fonts.bold }]}>
-									{r.label}
-								</Text>
-								<Text style={[styles.statCell, { color: t.text }]}>{s.played}</Text>
-								<Text style={[styles.statCell, { color: t.text }]}>{s.won}</Text>
-								<Text style={[styles.statCell, { color: t.text }]}>
-									{s.bestTime !== null ? formatTime(s.bestTime) : "—"}
-								</Text>
-								<Text style={[styles.statCell, { color: t.text }]}>{s.bestStreak}</Text>
+							<View key={r.id} className="flex-row px-4 py-2.5">
+								<Text className="flex-[1.4] font-jost-bold text-[14px] text-foreground">{r.label}</Text>
+								<StatCell>{s.played}</StatCell>
+								<StatCell>{s.won}</StatCell>
+								<StatCell>{s.bestTime !== null ? formatTime(s.bestTime) : "—"}</StatCell>
+								<StatCell>{s.bestStreak}</StatCell>
 							</View>
 						);
 					})}
@@ -167,52 +157,44 @@ export default function SettingsScreen() {
 								setConfirmReset(false);
 							} else setConfirmReset(true);
 						}}
-						right={<Ionicons name="chevron-forward" size={18} color={t.textFaint} />}
+						right={<Ionicons name="chevron-forward" size={18} className="text-faint" />}
 						last
 					/>
 				</Card>
 
 				<SectionTitle>How to play</SectionTitle>
-				<Card style={{ padding: 18, gap: 14 }}>
-					<Rule icon={<Ionicons name="finger-print-outline" size={18} color={t.accent} />}>
+				<Card className="gap-3.5 p-4.5">
+					<Rule icon={<Ionicons name="finger-print-outline" size={18} className="text-accent" />}>
 						Tap a tile to reveal it. Your first tap never hits a mine.
 					</Rule>
-					<Rule icon={<Text style={{ color: t.numbers[2], fontFamily: fonts.bold, fontSize: 17 }}>2</Text>}>
+					<Rule icon={<Text className={cn("font-jost-bold text-[17px]", NUMBER_TEXT[2])}>2</Text>}>
 						A number tells you how many mines touch that tile.
 					</Rule>
-					<Rule icon={<MaterialCommunityIcons name="flag-variant" size={18} color={t.accent} />}>
+					<Rule icon={<MaterialCommunityIcons name="flag-variant" size={18} className="text-accent" />}>
 						Flag tiles you think hide a mine, using long-press or Flag mode.
 					</Rule>
-					<Rule icon={<Ionicons name="trophy-outline" size={18} color={t.accent} />}>
+					<Rule icon={<Ionicons name="trophy-outline" size={18} className="text-accent" />}>
 						Reveal every safe tile to win.
 					</Rule>
 				</Card>
 
-				<Text style={[styles.footer, { color: t.textFaint }]}>Minesweeper 2.0</Text>
+				<Text className="mt-7.5 text-center font-jost-medium text-[13px] text-faint">Minesweeper 2.0</Text>
 			</ScrollView>
 		</View>
 	);
 }
 
-function Rule({ icon, children }: { icon: React.ReactNode; children: string }) {
-	const t = useTheme();
+function StatCell({ children }: { children: React.ReactNode }) {
 	return (
-		<View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
-			<View style={[styles.ruleIcon, { backgroundColor: t.surface, boxShadow: t.shadow.raisedSm }]}>{icon}</View>
-			<Text style={{ flex: 1, color: t.text, fontFamily: fonts.medium, fontSize: 15, lineHeight: 21 }}>{children}</Text>
-		</View>
+		<Text className="flex-1 text-center font-jost-semibold text-[14px] text-foreground tabular-digits">{children}</Text>
 	);
 }
 
-const styles = StyleSheet.create({
-	content: { paddingHorizontal: 22, alignSelf: "center" },
-	header: { flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 10 },
-	title: { fontFamily: fonts.bold, fontSize: 30 },
-	note: { fontFamily: fonts.medium, fontSize: 13, marginTop: 12, marginLeft: 6 },
-	statRow: { flexDirection: "row", paddingHorizontal: 16, paddingVertical: 10 },
-	statHeader: { paddingTop: 16 },
-	statCell: { flex: 1, textAlign: "center", fontFamily: fonts.semibold, fontSize: 14, fontVariant: ["tabular-nums"] },
-	statFirst: { flex: 1.4, textAlign: "left" },
-	ruleIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-	footer: { textAlign: "center", fontFamily: fonts.medium, fontSize: 13, marginTop: 30 },
-});
+function Rule({ icon, children }: { icon: React.ReactNode; children: string }) {
+	return (
+		<View className="flex-row items-center gap-3.5">
+			<View className="size-9 items-center justify-center rounded-sm bg-surface shadow-raised-sm">{icon}</View>
+			<Text className="flex-1 font-jost-medium text-[15px] leading-[21px] text-foreground">{children}</Text>
+		</View>
+	);
+}

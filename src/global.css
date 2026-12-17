@@ -1,0 +1,86 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+/* Keep utilities unlayered, or React Native Web's own styles override them. */
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+
+/*
+ * Names the classes the app uses. The color and shadow values change with the
+ * theme, so they live in theme.tsx, which provides these variables at runtime.
+ */
+@theme inline {
+	--color-background: var(--background);
+	--color-surface: var(--surface);
+	--color-foreground: var(--foreground);
+	--color-muted: var(--muted);
+	--color-faint: var(--faint);
+	--color-accent: var(--accent);
+	--color-on-accent: var(--on-accent);
+	--color-success: var(--success);
+	--color-danger: var(--danger);
+	--color-gold: var(--gold);
+	--color-overlay: var(--overlay);
+	--color-divider: var(--divider);
+
+	--color-tile: var(--tile);
+	--color-tile-icon: var(--tile-icon);
+	--color-tile-exploded: var(--tile-exploded);
+	--color-tile-revealed: var(--tile-revealed);
+
+	--color-number-1: var(--number-1);
+	--color-number-2: var(--number-2);
+	--color-number-3: var(--number-3);
+	--color-number-4: var(--number-4);
+	--color-number-5: var(--number-5);
+	--color-number-6: var(--number-6);
+	--color-number-7: var(--number-7);
+	--color-number-8: var(--number-8);
+
+	--radius-sm: 10px;
+	--radius-md: 14px;
+	--radius-lg: 22px;
+
+	/* Each weight is its own font file, so pick the family, not a font-weight. */
+	--font-jost-medium: "Jost_500Medium";
+	--font-jost-semibold: "Jost_600SemiBold";
+	--font-jost-bold: "Jost_700Bold";
+}
+
+/* Soft raised surface (cards, round buttons). */
+@utility shadow-raised {
+	box-shadow: var(--shadow-raised);
+}
+
+/* Smaller raise for revealed tiles. */
+@utility shadow-raised-sm {
+	box-shadow: var(--shadow-raised-sm);
+}
+
+/* Pressed-in surface (tracks, selected options). */
+@utility shadow-pressed {
+	box-shadow: var(--shadow-pressed);
+}
+
+/* Counter pills: pressed in, with a raised rim. */
+@utility shadow-pill {
+	box-shadow: var(--shadow-pill);
+}
+
+/* Glowing orange hidden tile. */
+@utility shadow-raised-tile {
+	box-shadow: var(--shadow-raised-tile);
+}
+
+/* Glow around an exploded mine. */
+@utility shadow-exploded {
+	box-shadow: 0px 0px 14px var(--tile-glow);
+}
+
+@utility shadow-exploded-lg {
+	box-shadow: 0px 0px 18px var(--tile-glow);
+}
+
+/* Equal-width digits. Tailwind's own tabular-nums has no effect on iOS and Android. */
+@utility tabular-digits {
+	font-variant: tabular-nums;
+}
